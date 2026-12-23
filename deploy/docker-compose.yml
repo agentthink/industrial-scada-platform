@@ -1,0 +1,59 @@
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: industrial-timescaledb
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: industrial_platform
+      POSTGRES_USER: industrial
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-industrial_dev_123}
+      TZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U industrial -d industrial_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: industrial-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  emqx:
+    image: emqx/emqx:5.8.0
+    container_name: industrial-emqx
+    restart: unless-stopped
+    profiles: ["mqtt"]
+    ports:
+      - "1883:1883"
+      - "8083:8083"
+      - "18083:18083"
+    volumes:
+      - emqx_data:/opt/emqx/data
+
+  modbus-sim:
+    image: oitc/modbus-server:latest
+    container_name: industrial-modbus-sim
+    restart: unless-stopped
+    profiles: ["sim"]
+    ports:
+      - "5020:5020"
+
+volumes:
+  pg_data:
+  redis_data:
+  emqx_data:

@@ -1,0 +1,55 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  config:
+    import: optional:classpath:application-local.yml
+  application:
+    name: industrial-platform
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:industrial_platform}
+    username: ${DB_USER:industrial}
+    password: ${DB_PASSWORD:industrial_dev_123}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+platform:
+  security:
+    auth-enabled: ${PLATFORM_AUTH_ENABLED:false}
+    master-key: ${PLATFORM_MASTER_KEY:industrial-platform-dev-master-key-change-me}
+    jwt-secret: ${PLATFORM_JWT_SECRET:industrial-platform-dev-jwt-secret-change-me}
+    jwt-expiration-seconds: 86400
+  collector:
+    core-pool-size: 8
+    max-pool-size: 32
+    write-enabled: false
+  history:
+    heartbeat-seconds: 60
+    batch-size: 500
+  mqtt:
+    enabled: ${MQTT_ENABLED:false}
+    broker-url: ${MQTT_BROKER_URL:tcp://localhost:1883}
+    tenant-id: ${TENANT_ID:default}
+    offline-buffer-max-mb: 500
+  ai:
+    enabled: ${PLATFORM_AI_ENABLED:false}
+    base-url: ${PLATFORM_AI_BASE_URL:http://localhost:11434/v1}
+    api-key: ${PLATFORM_AI_API_KEY:}
+    model: ${PLATFORM_AI_MODEL:qwen2.5:7b}
+    timeout-seconds: ${PLATFORM_AI_TIMEOUT_SECONDS:60}
+    max-tool-rounds: ${PLATFORM_AI_MAX_TOOL_ROUNDS:5}
+    temperature: ${PLATFORM_AI_TEMPERATURE:0.1}

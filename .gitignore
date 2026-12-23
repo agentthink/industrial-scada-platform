@@ -1,0 +1,33 @@
+# Build & Dependencies
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+*.local
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+application-local.yml
+*.key
+*.pem
+*.lic
+
+# Agent local state (keep skills, ignore auth/tokens/local state if any)
+.agents/auth/
+.agents/cache/
+.agents/*.local.*
+logs/
+data/

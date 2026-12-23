@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://industrial.local/schemas/industrial-view-1.0.schema.json",
+  "title": "Industrial View Configuration",
+  "type": "object",
+  "required": ["schemaVersion", "projectId", "view"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "projectId": { "type": "string", "minLength": 1 },
+    "view": {
+      "type": "object",
+      "required": ["viewId", "name", "layout", "components"],
+      "properties": {
+        "viewId": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "route": { "type": "string" },
+        "layout": {
+          "type": "object",
+          "required": ["type", "columns"],
+          "properties": {
+            "type": { "enum": ["grid"] },
+            "columns": { "type": "integer", "minimum": 1, "maximum": 24 },
+            "rowHeight": { "type": "integer", "minimum": 16, "maximum": 256 },
+            "gap": { "type": "integer", "minimum": 0, "maximum": 64 }
+          },
+          "additionalProperties": false
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "position", "props", "bindings"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "type": {
+                "enum": ["tag-value", "tag-status", "trend", "alarm-list", "device-status"]
+              },
+              "position": {
+                "type": "object",
+                "required": ["x", "y", "w", "h"],
+                "properties": {
+                  "x": { "type": "integer", "minimum": 0 },
+                  "y": { "type": "integer", "minimum": 0 },
+                  "w": { "type": "integer", "minimum": 1 },
+                  "h": { "type": "integer", "minimum": 1 }
+                },
+                "additionalProperties": false
+              },
+              "props": { "type": "object" },
+              "bindings": { "type": "object" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
